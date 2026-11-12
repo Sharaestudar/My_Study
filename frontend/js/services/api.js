@@ -1,0 +1,37 @@
+// Cliente HTTP genérico baseado na Fetch API, com async/await,
+// timeout e erros padronizados (ApiError).
+import { API_URL, TIMEOUT_MS } from "../config.js";
+
+export class ApiError extends Error {
+  constructor(mensagem, status = 0) {
+    super(mensagem);
+    this.name = "ApiError";
+    this.status = status;
+  }
+}
+
+export async function requisicao(caminho, { metodo = "GET", corpo, headers = {} } = {}) {
+  const controlador = new AbortController();
+  const timer = setTimeout(() => controlador.abort(), TIMEOUT_MS);
+
+  try {
+    const resposta = await fetch(API_URL + caminho, {
+      method: metodo,
+      headers: { "Content-Type": "application/json", ...headers },
+      body: corpo ? JSON.stringify(corpo) : undefined,
+      signal: controlador.signal,
+    });
+
+    const dados = await resposta.json().catch(() => null);
+    if (!resposta.ok) {
+      throw new ApiError(dados?.erro || `Falha na requisição (HTTP ${resposta.status}).`, resposta.status);
+    }
+    return dados;
+  } catch (erro) {
+    if (erro instanceof ApiError) throw erro;
+    if (erro.name === "AbortError") throw new ApiError("O servidor demorou demais para responder.");
+    throw new ApiError("Não foi possível conectar ao servidor. Verifique se ele está em execução.");
+  } finally {
+    clearTimeout(timer);
+  }
+}

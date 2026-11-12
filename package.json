@@ -1,0 +1,7 @@
+{
+  "name": "my-study",
+  "version": "0.5.0",
+  "description": "My Study — Plataforma de Gestão de Estudos",
+  "scripts": { "start": "node server/server.js" },
+  "license": "MIT"
+}

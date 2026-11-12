@@ -60,3 +60,10 @@ Ainda não desenvolvida inicialmente para esta etapa.
        ▼ (Consultas / Persistência)
 [ Banco de Dados (PostgreSQL) ]
 ```text
+
+
+## Como executar (Etapa 05)
+```bash
+node server/server.js   # abre em http://localhost:3000
+```
+Detalhes da modularização e da comunicação assíncrona em [`docs/etapa-05.md`](docs/etapa-05.md).

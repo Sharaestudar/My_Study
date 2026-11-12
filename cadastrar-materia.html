@@ -28,7 +28,7 @@
         </header>
 
         <section class="card-panel">
-            <form id="form-materia" action="grade.html" method="GET">
+            <form id="form-materia">
                 <div>
                     <label for="nome-materia">Nome da matéria:*</label>
                     <input type="text" id="nome-materia" name="nome_materia" placeholder="Ex: Algoritmos, Redes, Sistemas..." required>
@@ -44,6 +44,8 @@
                     <textarea id="descricao" name="descricao" rows="3" placeholder="Detalhes das tarefas ou assuntos"></textarea>
                 </div>
 
+                <p id="msg-materia" role="status" aria-live="polite"></p>
+
                 <div style="display: flex; gap: 1rem; margin-top: 1rem;">
                     <button type="submit" class="btn-primary">Salvar matéria</button>
                     <a href="grade.html" class="link-inline" style="align-self: center; text-align: center;">Cancelar</a>
@@ -52,7 +54,7 @@
         </section>
     </main>
 
-    <script src="frontend/script.js"></script>
+    <script type="module" src="frontend/js/main.js"></script>
 
 </body>
 </html>
