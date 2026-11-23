@@ -24,7 +24,7 @@ export async function requisicao(caminho, { metodo = "GET", corpo, headers = {} 
 
     const dados = await resposta.json().catch(() => null);
     if (!resposta.ok) {
-      throw new ApiError(dados?.erro || `Falha na requisição (HTTP ${resposta.status}).`, resposta.status);
+      throw new ApiError(dados?.erro?.mensagem || dados?.erro || `Falha na requisição (HTTP ${resposta.status}).`, resposta.status);
     }
     return dados;
   } catch (erro) {

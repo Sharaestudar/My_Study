@@ -64,6 +64,15 @@ Ainda não desenvolvida inicialmente para esta etapa.
 
 ## Como executar (Etapa 05)
 ```bash
-node server/server.js   # abre em http://localhost:3000
+npm install && npm start   # abre em http://localhost:3000
 ```
 Detalhes da modularização e da comunicação assíncrona em [`docs/etapa-05.md`](docs/etapa-05.md).
+
+
+## API REST (Etapa 06)
+```bash
+npm install
+npm start    # http://localhost:3000
+npm test
+```
+Endpoints, códigos HTTP, exemplos e coleção Postman em [`docs/etapa-06.md`](docs/etapa-06.md).
