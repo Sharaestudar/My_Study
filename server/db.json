@@ -1,6 +1,0 @@
-{
-  "materias": [
-    { "id": 1, "nome": "Algoritmos", "topico": "Prova", "descricao": "Revisar ordenação e complexidade." },
-    { "id": 2, "nome": "Redes de Computadores", "topico": "Trabalho", "descricao": "Modelo OSI e TCP/IP." }
-  ]
-}

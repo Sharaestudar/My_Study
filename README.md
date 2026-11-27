@@ -44,7 +44,7 @@ O domínio da aplicação compreende a gestão do tempo, organização da rotina
 - JSON
 
 ### Banco de Dados
-- PostgreSQL
+- SQLite (relacional, embutido no Node.js) — escolha justificada em [`docs/etapa-07.md`](docs/etapa-07.md). A camada de dados é isolada, o que permite migrar para PostgreSQL.
 
 ### Arquitetura Inicial
 Ainda não desenvolvida inicialmente para esta etapa.
@@ -58,7 +58,7 @@ Ainda não desenvolvida inicialmente para esta etapa.
 [ Servidor Web (Node.js + Express / JS ou TS) ]
        │
        ▼ (Consultas / Persistência)
-[ Banco de Dados (PostgreSQL) ]
+[ Banco de Dados (SQLite) ]
 ```text
 
 
@@ -69,10 +69,13 @@ npm install && npm start   # abre em http://localhost:3000
 Detalhes da modularização e da comunicação assíncrona em [`docs/etapa-05.md`](docs/etapa-05.md).
 
 
-## API REST (Etapa 06)
+## API REST (Etapa 06) e banco de dados (Etapa 07)
+Requer Node.js 22.13 ou superior.
 ```bash
 npm install
-npm start    # http://localhost:3000
+node server/server.js    # http://localhost:3000 (o banco é criado na primeira execução)
 npm test
 ```
-Endpoints, códigos HTTP, exemplos e coleção Postman em [`docs/etapa-06.md`](docs/etapa-06.md).
+- Endpoints, códigos HTTP e exemplos: [`docs/etapa-06.md`](docs/etapa-06.md)
+- Banco de dados, modelo, entidades e CRUD com persistência: [`docs/etapa-07.md`](docs/etapa-07.md)
+- Front-end (`grade.html`): lista matérias com suas atividades; permite criar, editar e excluir matérias, e criar, concluir e excluir atividades, com confirmação antes de excluir e mensagens de erro vindas da API.

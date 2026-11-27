@@ -1,7 +1,7 @@
 {
   "info": {
     "name": "My Study API",
-    "description": "Coleção da Etapa 06. Suba o servidor com `npm start` antes de executar. Os 3 primeiros passos de 'Sucesso' devem rodar em ordem (Runner).",
+    "description": "Etapas 06 e 07. Suba o servidor (`node server/server.js`) antes. Rode a pasta 'CRUD' em ordem pelo Runner (os ids ficam em variáveis) e depois 'Erros'.",
     "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
   },
   "variable": [
@@ -12,11 +12,15 @@
     {
       "key": "materiaId",
       "value": "1"
+    },
+    {
+      "key": "atividadeId",
+      "value": "1"
     }
   ],
   "item": [
     {
-      "name": "Sucesso",
+      "name": "CRUD (matérias e atividades)",
       "item": [
         {
           "name": "Listar matérias",
@@ -33,7 +37,7 @@
                 "materias"
               ]
             },
-            "description": "200 com array de matérias."
+            "description": "200 com array."
           },
           "event": [
             {
@@ -48,7 +52,7 @@
           ]
         },
         {
-          "name": "Buscar por nome",
+          "name": "Buscar matéria por nome",
           "request": {
             "method": "GET",
             "header": [],
@@ -68,7 +72,7 @@
                 }
               ]
             },
-            "description": "Filtra por trecho do nome."
+            "description": ""
           },
           "event": [
             {
@@ -102,10 +106,10 @@
                 "materias"
               ]
             },
-            "description": "201 + cabeçalho Location. Guarda o id em {{materiaId}}.",
+            "description": "201 + Location. Guarda o id em {{materiaId}}. O nome leva um timestamp para a coleção poder rodar várias vezes (nome é único).",
             "body": {
               "mode": "raw",
-              "raw": "{\n  \"nome\": \"Banco de Dados\",\n  \"topico\": \"Projeto\",\n  \"descricao\": \"Modelagem relacional\"\n}",
+              "raw": "{\n  \"nome\": \"Banco de Dados {{$timestamp}}\",\n  \"topico\": \"Projeto\",\n  \"descricao\": \"Modelagem relacional\"\n}",
               "options": {
                 "raw": {
                   "language": "json"
@@ -128,7 +132,7 @@
           ]
         },
         {
-          "name": "Consultar por id",
+          "name": "Consultar matéria por id",
           "request": {
             "method": "GET",
             "header": [],
@@ -143,7 +147,7 @@
                 "{{materiaId}}"
               ]
             },
-            "description": "200 com a matéria criada."
+            "description": ""
           },
           "event": [
             {
@@ -158,7 +162,7 @@
           ]
         },
         {
-          "name": "Substituir (PUT)",
+          "name": "Substituir matéria (PUT)",
           "request": {
             "method": "PUT",
             "header": [
@@ -178,10 +182,10 @@
                 "{{materiaId}}"
               ]
             },
-            "description": "Substitui todos os campos.",
+            "description": "",
             "body": {
               "mode": "raw",
-              "raw": "{\n  \"nome\": \"Banco de Dados I\",\n  \"topico\": \"Prova\",\n  \"descricao\": \"SQL e normalização\"\n}",
+              "raw": "{\n  \"nome\": \"Banco de Dados I {{$timestamp}}\",\n  \"topico\": \"Prova\",\n  \"descricao\": \"SQL e normalização\"\n}",
               "options": {
                 "raw": {
                   "language": "json"
@@ -202,7 +206,7 @@
           ]
         },
         {
-          "name": "Alterar parcialmente (PATCH)",
+          "name": "Alterar matéria (PATCH)",
           "request": {
             "method": "PATCH",
             "header": [
@@ -222,7 +226,7 @@
                 "{{materiaId}}"
               ]
             },
-            "description": "Altera apenas os campos enviados.",
+            "description": "",
             "body": {
               "mode": "raw",
               "raw": "{\n  \"topico\": \"Trabalho\"\n}",
@@ -246,7 +250,316 @@
           ]
         },
         {
-          "name": "Excluir",
+          "name": "Criar atividade na matéria",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/materias/{{materiaId}}/atividades",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "materias",
+                "{{materiaId}}",
+                "atividades"
+              ]
+            },
+            "description": "201 + Location. Guarda o id em {{atividadeId}}.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"titulo\": \"Modelar o diagrama ER\",\n  \"dataLimite\": \"2026-12-15\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status 201\", () => pm.response.to.have.status(201));",
+                  "pm.collectionVariables.set(\"atividadeId\", pm.response.json().id);",
+                  "pm.test(\"Vinculada à matéria\", () => pm.expect(pm.response.json().materiaId).to.eql(Number(pm.collectionVariables.get(\"materiaId\"))));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Listar atividades da matéria",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/materias/{{materiaId}}/atividades",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "materias",
+                "{{materiaId}}",
+                "atividades"
+              ]
+            },
+            "description": ""
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status 200\", () => pm.response.to.have.status(200));",
+                  "pm.test(\"Tem 1 atividade\", () => pm.expect(pm.response.json()).to.have.length(1));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Listar atividades (filtro)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/atividades?status=pendente",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "atividades"
+              ],
+              "query": [
+                {
+                  "key": "status",
+                  "value": "pendente"
+                }
+              ]
+            },
+            "description": ""
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status 200\", () => pm.response.to.have.status(200));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Consultar atividade por id",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/atividades/{{atividadeId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "atividades",
+                "{{atividadeId}}"
+              ]
+            },
+            "description": ""
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status 200\", () => pm.response.to.have.status(200));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Substituir atividade (PUT)",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/atividades/{{atividadeId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "atividades",
+                "{{atividadeId}}"
+              ]
+            },
+            "description": "",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"titulo\": \"Modelar o diagrama ER e o schema\",\n  \"descricao\": \"Entidades e relacionamentos\",\n  \"status\": \"pendente\",\n  \"dataLimite\": \"2026-12-18\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status 200\", () => pm.response.to.have.status(200));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Concluir atividade (PATCH)",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/atividades/{{atividadeId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "atividades",
+                "{{atividadeId}}"
+              ]
+            },
+            "description": "",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"status\": \"concluida\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status 200\", () => pm.response.to.have.status(200));",
+                  "pm.test(\"Status concluida\", () => pm.expect(pm.response.json().status).to.eql(\"concluida\"));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Excluir atividade",
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/atividades/{{atividadeId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "atividades",
+                "{{atividadeId}}"
+              ]
+            },
+            "description": ""
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status 204\", () => pm.response.to.have.status(204));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Criar outra atividade (para testar cascata)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/materias/{{materiaId}}/atividades",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "materias",
+                "{{materiaId}}",
+                "atividades"
+              ]
+            },
+            "description": "",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"titulo\": \"Atividade que será apagada junto com a matéria\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status 201\", () => pm.response.to.have.status(201));",
+                  "pm.collectionVariables.set(\"atividadeId\", pm.response.json().id);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Excluir matéria (apaga as atividades dela)",
           "request": {
             "method": "DELETE",
             "header": [],
@@ -261,7 +574,7 @@
                 "{{materiaId}}"
               ]
             },
-            "description": "204 sem corpo."
+            "description": "204. ON DELETE CASCADE remove as atividades."
           },
           "event": [
             {
@@ -274,6 +587,36 @@
               }
             }
           ]
+        },
+        {
+          "name": "Atividade sumiu junto (cascata)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/atividades/{{atividadeId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "atividades",
+                "{{atividadeId}}"
+              ]
+            },
+            "description": ""
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status 404\", () => pm.response.to.have.status(404));"
+                ]
+              }
+            }
+          ]
         }
       ]
     },
@@ -281,7 +624,7 @@
       "name": "Erros",
       "item": [
         {
-          "name": "404 - id inexistente",
+          "name": "404 - matéria inexistente",
           "request": {
             "method": "GET",
             "header": [],
@@ -341,7 +684,7 @@
           ]
         },
         {
-          "name": "422 - nome vazio",
+          "name": "422 - matéria sem nome",
           "request": {
             "method": "POST",
             "header": [
@@ -427,7 +770,7 @@
           ]
         },
         {
-          "name": "409 - nome duplicado",
+          "name": "409 - nome duplicado (índice único do banco)",
           "request": {
             "method": "POST",
             "header": [
@@ -449,7 +792,7 @@
             "description": "",
             "body": {
               "mode": "raw",
-              "raw": "{\n  \"nome\": \"Algoritmos\"\n}",
+              "raw": "{\n  \"nome\": \"algoritmos\"\n}",
               "options": {
                 "raw": {
                   "language": "json"
@@ -464,6 +807,161 @@
                 "type": "text/javascript",
                 "exec": [
                   "pm.test(\"Status 409\", () => pm.response.to.have.status(409));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "404 - atividade em matéria inexistente",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/materias/99999/atividades",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "materias",
+                "99999",
+                "atividades"
+              ]
+            },
+            "description": "",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"titulo\": \"x\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status 404\", () => pm.response.to.have.status(404));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "422 - atividade inválida",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/materias/1/atividades",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "materias",
+                "1",
+                "atividades"
+              ]
+            },
+            "description": "",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"titulo\": \"\",\n  \"status\": \"feito\",\n  \"dataLimite\": \"2026-02-30\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status 422\", () => pm.response.to.have.status(422));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "400 - filtro de status inválido",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/atividades?status=feito",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "atividades"
+              ],
+              "query": [
+                {
+                  "key": "status",
+                  "value": "feito"
+                }
+              ]
+            },
+            "description": ""
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status 400\", () => pm.response.to.have.status(400));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "404 - atividade inexistente",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/atividades/99999",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "atividades",
+                "99999"
+              ]
+            },
+            "description": ""
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status 404\", () => pm.response.to.have.status(404));"
                 ]
               }
             }

@@ -1,23 +1,20 @@
-// Testes de integração da API (node --test). Usam um banco temporário.
+// Testes de integração da API de matérias (node --test). Usam um banco SQLite temporário.
 const { test, before, after } = require("node:test");
 const assert = require("node:assert/strict");
 const fs = require("fs");
 const os = require("os");
 const path = require("path");
 
-const dbTemp = path.join(os.tmpdir(), `mystudy-${process.pid}.json`);
+const dbTemp = path.join(os.tmpdir(), `mystudy-api-${process.pid}.db`);
 process.env.DB_FILE = dbTemp;
 process.env.LATENCIA_MS = "0";
-fs.writeFileSync(dbTemp, JSON.stringify({ materias: [
-  { id: 1, nome: "Algoritmos", topico: "Prova", descricao: "Ordenação." },
-  { id: 2, nome: "Redes", topico: "Trabalho", descricao: "OSI." },
-] }));
 
 const app = require("../server/app");
+const { fechar } = require("../server/database/connection");
 let servidor, base;
 
 before(() => new Promise((ok) => { servidor = app.listen(0, () => { base = `http://localhost:${servidor.address().port}`; ok(); }); }));
-after(() => { servidor.close(); fs.rmSync(dbTemp, { force: true }); });
+after(() => { servidor.close(); fechar(); fs.rmSync(dbTemp, { force: true }); });
 
 const chamar = async (metodo, url, corpo, headers = {}) => {
   const r = await fetch(base + url, {
@@ -82,9 +79,9 @@ test("POST com nome duplicado retorna 409", async () => {
 });
 
 test("PUT substitui (200), 404 e 422", async () => {
-  const r = await chamar("PUT", "/api/materias/2", { nome: "Redes de Computadores", topico: "Prova", descricao: "TCP/IP" });
+  const r = await chamar("PUT", "/api/materias/2", { nome: "Redes", topico: "Prova", descricao: "TCP/IP" });
   assert.equal(r.status, 200);
-  assert.deepEqual(r.corpo, { id: 2, nome: "Redes de Computadores", topico: "Prova", descricao: "TCP/IP" });
+  assert.deepEqual(r.corpo, { id: 2, nome: "Redes", topico: "Prova", descricao: "TCP/IP" });
   assert.equal((await chamar("PUT", "/api/materias/99", { nome: "X" })).status, 404);
   assert.equal((await chamar("PUT", "/api/materias/2", { topico: "só tópico" })).status, 422);
   assert.equal((await chamar("PUT", "/api/materias/2", { nome: "Algoritmos" })).status, 409);

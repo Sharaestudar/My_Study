@@ -1,5 +1,7 @@
 # Documentação da Etapa 06 — API REST da Aplicação
 
+> **Nota:** a partir da Etapa 07 os dados deixaram de ficar em `db.json` e passaram para um banco SQLite. Veja [`etapa-07.md`](etapa-07.md). Os endpoints de matérias descritos aqui continuam iguais.
+
 API construída com **Node.js + Express**. Recurso principal: **matérias** (`/api/materias`).
 O mesmo servidor entrega o front-end, então tudo sobe com um comando.
 

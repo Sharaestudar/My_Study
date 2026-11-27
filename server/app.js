@@ -2,6 +2,7 @@
 const path = require("path");
 const express = require("express");
 const materiasRoutes = require("./routes/materiasRoutes");
+const atividadesRoutes = require("./routes/atividadesRoutes");
 const { latencia, erroSimulado } = require("./middlewares/simulacao");
 const { rotaNaoEncontrada, tratadorDeErros } = require("./middlewares/erros");
 
@@ -14,9 +15,10 @@ app.use(express.json({ limit: "100kb" }));
 // ---- API REST ----
 app.use("/api", latencia, erroSimulado);
 app.get("/api", (_req, res) =>
-  res.json({ nome: "My Study API", versao: "1.0", recursos: { materias: "/api/materias" } })
+  res.json({ nome: "My Study API", versao: "2.0", recursos: { materias: "/api/materias", atividades: "/api/atividades" } })
 );
 app.use("/api/materias", materiasRoutes);
+app.use("/api/atividades", atividadesRoutes);
 app.use("/api", rotaNaoEncontrada);
 
 // ---- Front-end (HTML/CSS/JS), sem expor o código do servidor ----

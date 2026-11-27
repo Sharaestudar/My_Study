@@ -1,4 +1,5 @@
 // Regras de cada operação do recurso /api/materias.
+// Só fala com o repositório: não conhece SQL nem o banco usado.
 const repo = require("../repositories/materiasRepository");
 const ApiError = require("../utils/ApiError");
 
@@ -7,48 +8,34 @@ const exigir = (materia, id) => {
   return materia;
 };
 
-function garantirNomeUnico(nome, idAtual) {
-  const existente = repo.buscarPorNome(nome);
-  if (existente && existente.id !== idAtual) {
-    throw ApiError.conflito(`Já existe uma matéria com o nome "${existente.nome}".`);
-  }
-}
-
 // GET /api/materias?busca=texto
-const listar = (req, res) => {
+const listar = async (req, res) => {
   const busca = String(req.query.busca ?? "").trim().toLowerCase();
-  const materias = repo.listar().filter((m) => m.nome.toLowerCase().includes(busca));
+  const materias = (await repo.listar()).filter((m) => m.nome.toLowerCase().includes(busca));
   res.status(200).json(materias);
 };
 
 // GET /api/materias/:id
-const obter = (req, res) => res.status(200).json(exigir(repo.buscarPorId(req.id), req.id));
+const obter = async (req, res) => res.status(200).json(exigir(await repo.buscarPorId(req.id), req.id));
 
-// POST /api/materias
-const criar = (req, res) => {
-  garantirNomeUnico(req.dados.nome);
-  const nova = repo.criar(req.dados);
+// POST /api/materias   (nome repetido => 409, garantido pelo índice único do banco)
+const criar = async (req, res) => {
+  const nova = await repo.criar(req.dados);
   res.status(201).location(`/api/materias/${nova.id}`).json(nova);
 };
 
 // PUT /api/materias/:id  (substitui todos os campos)
-const substituir = (req, res) => {
-  exigir(repo.buscarPorId(req.id), req.id);
-  garantirNomeUnico(req.dados.nome, req.id);
-  res.status(200).json(repo.atualizar(req.id, req.dados));
-};
+const substituir = async (req, res) => res.status(200).json(exigir(await repo.atualizar(req.id, req.dados), req.id));
 
 // PATCH /api/materias/:id  (altera só os campos enviados)
-const alterar = (req, res) => {
-  const atual = exigir(repo.buscarPorId(req.id), req.id);
-  if (req.dados.nome) garantirNomeUnico(req.dados.nome, req.id);
-  const { id, ...campos } = atual;
-  res.status(200).json(repo.atualizar(req.id, { ...campos, ...req.dados }));
+const alterar = async (req, res) => {
+  const { id, ...campos } = exigir(await repo.buscarPorId(req.id), req.id);
+  res.status(200).json(await repo.atualizar(req.id, { ...campos, ...req.dados }));
 };
 
-// DELETE /api/materias/:id
-const excluir = (req, res) => {
-  if (!repo.remover(req.id)) throw ApiError.naoEncontrado(`Matéria ${req.id} não encontrada.`);
+// DELETE /api/materias/:id  (apaga também as atividades da matéria)
+const excluir = async (req, res) => {
+  if (!(await repo.remover(req.id))) throw ApiError.naoEncontrado(`Matéria ${req.id} não encontrada.`);
   res.status(204).end();
 };
 

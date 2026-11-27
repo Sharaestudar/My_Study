@@ -21,5 +21,6 @@ export function mostrarMensagem(elemento, texto, tipo = "erro") {
 export function escapar(texto) {
   const d = document.createElement("div");
   d.textContent = texto ?? "";
-  return d.innerHTML;
+  // innerHTML não escapa aspas; necessário porque o texto também entra em atributos (value="...").
+  return d.innerHTML.replace(/"/g, "&quot;").replace(/'/g, "&#39;");
 }

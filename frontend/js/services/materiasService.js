@@ -11,3 +11,9 @@ export const listarMaterias = () =>
 
 export const criarMateria = (materia) =>
   requisicao("/materias", { metodo: "POST", corpo: materia, headers: cabecalhoDeSimulacao() });
+
+export const atualizarMateria = (id, campos) =>
+  requisicao(`/materias/${id}`, { metodo: "PATCH", corpo: campos });
+
+export const excluirMateria = (id) =>
+  requisicao(`/materias/${id}`, { metodo: "DELETE" });

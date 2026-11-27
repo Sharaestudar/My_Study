@@ -24,7 +24,10 @@ export async function requisicao(caminho, { metodo = "GET", corpo, headers = {} 
 
     const dados = await resposta.json().catch(() => null);
     if (!resposta.ok) {
-      throw new ApiError(dados?.erro?.mensagem || dados?.erro || `Falha na requisição (HTTP ${resposta.status}).`, resposta.status);
+      // Erros de validação (422) trazem a lista de campos inválidos em "detalhes".
+      const detalhes = dados?.erro?.detalhes?.map((d) => `${d.campo}: ${d.mensagem}`).join(" ");
+      const base = dados?.erro?.mensagem || dados?.erro || `Falha na requisição (HTTP ${resposta.status}).`;
+      throw new ApiError(detalhes ? `${base} ${detalhes}` : base, resposta.status);
     }
     return dados;
   } catch (erro) {
