@@ -19,13 +19,17 @@ function traduzirErro(erro) {
 
   if (errcode === SQLITE.UNIQUE || errcode === SQLITE.PRIMARY_KEY) {
     const [, tabela, coluna] = message.match(/failed: (\w+)\.(\w+)/) || [];
-    return tabela === "materias" && coluna === "nome"
-      ? ApiError.conflito("Já existe uma matéria com esse nome.")
-      : ApiError.conflito("Já existe um registro com esses dados.");
+    if (tabela === "usuarios" && coluna === "email") {
+      return ApiError.conflito("Já existe uma conta cadastrada com este e-mail.");
+    }
+    if (tabela === "materias" && coluna === "nome") {
+      return ApiError.conflito("Já existe uma matéria com esse nome.");
+    }
+    return ApiError.conflito("Já existe um registro com esses dados.");
   }
   if (errcode === SQLITE.FOREIGN_KEY) {
     return new ApiError(409, "INTEGRIDADE_REFERENCIAL",
-      "A operação viola um relacionamento entre registros (a matéria informada não existe).");
+      "A operação viola um relacionamento entre registros (a referência informada não existe).");
   }
   if (errcode === SQLITE.NOT_NULL || errcode === SQLITE.CHECK) {
     return ApiError.validacao([{ campo: "corpo", mensagem: "Os dados violam uma regra do banco de dados." }]);

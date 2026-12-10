@@ -15,8 +15,7 @@
             <a href="dashboard.html" class="active">Dashboard</a>
             <a href="grade.html">Grade</a>
             <a href="cronograma.html">Cronograma</a>
-            <a href="#">Configuração</a>
-            <a href="index.html">Sair</a>
+            <a href="index.html" data-acao="sair">Sair</a>
         </nav>
     </aside>
 
@@ -24,7 +23,7 @@
     <main class="dashboard-content">
         <header>
             <h2>Dashboard</h2>
-            <p>Olá, Estudante! Veja o seu progresso hoje.</p>
+            <p id="saudacao-usuario">Olá, Estudante! Veja o seu progresso hoje.</p>
         </header>
 
         <!-- Grade de Cards do Painel -->
@@ -41,15 +40,37 @@
                 <h3>Pendências Atrasadas</h3>
                 <p>Veja as tarefas que precisam de atenção.</p>
                 <p class="stat-number">0</p>
-                <button class="btn-primary">Visualizar Pendências</button>
+                <button type="button" class="btn-primary">Visualizar Pendências</button>
             </section>
 
             <section class="card-panel">
                 <h3>Sessão de Estudo Atual</h3>
-                <p>Analise ou inicie sua sessão de estudo ativa.</p>
-                <button class="btn-primary">Acessar Sessão</button>
+                <p>Inicie o cronômetro interativo para registrar seu foco em uma atividade.</p>
+                <button type="button" id="btn-abrir-sessao" class="btn-primary">Acessar Sessão</button>
             </section>
         </div>
+
+        <!-- Cronômetro Interativo de Estudo -->
+        <section id="painel-sessao" class="card-panel" hidden>
+            <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:1rem">
+                <h3>⏱️ Sessão Ativa de Estudo</h3>
+                <button type="button" id="btn-fechar-sessao" class="link-inline">Fechar painel</button>
+            </div>
+            <div>
+                <label for="select-atividade-sessao">Atividade em foco:</label>
+                <select id="select-atividade-sessao">
+                    <option value="">Carregando atividades pendentes...</option>
+                </select>
+            </div>
+            <div class="timer-display" id="timer-display">25:00</div>
+            <div style="display:flex;gap:.75rem;flex-wrap:wrap;justify-content:center">
+                <button type="button" id="btn-timer-iniciar" class="btn-primary" style="width:auto;padding:.6rem 1.2rem">▶ Iniciar</button>
+                <button type="button" id="btn-timer-pausar" class="btn-secondary" style="width:auto;padding:.6rem 1.2rem" disabled>⏸ Pausar</button>
+                <button type="button" id="btn-timer-resetar" class="btn-secondary" style="width:auto;padding:.6rem 1.2rem">↺ Resetar</button>
+                <button type="button" id="btn-timer-concluir" class="btn-success" style="width:auto;padding:.6rem 1.2rem">✓ Concluir atividade</button>
+            </div>
+            <p id="msg-sessao" role="status" aria-live="polite" style="text-align:center;font-weight:600"></p>
+        </section>
     </main>
 
     <script type="module" src="frontend/js/main.js"></script>

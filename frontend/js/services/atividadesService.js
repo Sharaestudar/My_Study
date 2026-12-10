@@ -9,5 +9,8 @@ export const criarAtividade = (materiaId, atividade) =>
 export const atualizarAtividade = (id, campos) =>
   requisicao(`/atividades/${id}`, { metodo: "PATCH", corpo: campos });
 
+export const removerDaAgenda = (id) =>
+  requisicao(`/atividades/${id}`, { metodo: "PATCH", corpo: { dataLimite: null, horario: null } });
+
 export const excluirAtividade = (id) =>
   requisicao(`/atividades/${id}`, { metodo: "DELETE" });

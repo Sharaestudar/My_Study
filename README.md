@@ -79,3 +79,5 @@ npm test
 - Endpoints, códigos HTTP e exemplos: [`docs/etapa-06.md`](docs/etapa-06.md)
 - Banco de dados, modelo, entidades e CRUD com persistência: [`docs/etapa-07.md`](docs/etapa-07.md)
 - Front-end (`grade.html`): lista matérias com suas atividades; permite criar, editar e excluir matérias, e criar, concluir e excluir atividades, com confirmação antes de excluir e mensagens de erro vindas da API.
+- Cronograma (`cronograma.html`): mostra as atividades do banco nos dias da semana, pela data limite, com navegação entre semanas. Gerar roteiro (`gerar-roteiro.html`): escolhe uma matéria cadastrada e cria uma atividade com data limite.
+- Dashboard (`dashboard.html`): meta diária (atividades com prazo hoje), pendências atrasadas (com lista) e progresso por matéria, calculados a partir do banco.

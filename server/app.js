@@ -1,8 +1,10 @@
 // Aplicação Express: monta middlewares, API REST e arquivos estáticos do front-end.
 const path = require("path");
 const express = require("express");
+const authRoutes = require("./routes/authRoutes");
 const materiasRoutes = require("./routes/materiasRoutes");
 const atividadesRoutes = require("./routes/atividadesRoutes");
+const { autenticarOpcional } = require("./middlewares/autenticar");
 const { latencia, erroSimulado } = require("./middlewares/simulacao");
 const { rotaNaoEncontrada, tratadorDeErros } = require("./middlewares/erros");
 
@@ -13,10 +15,15 @@ app.disable("x-powered-by");
 app.use(express.json({ limit: "100kb" }));
 
 // ---- API REST ----
-app.use("/api", latencia, erroSimulado);
+app.use("/api", latencia, erroSimulado, autenticarOpcional);
 app.get("/api", (_req, res) =>
-  res.json({ nome: "My Study API", versao: "2.0", recursos: { materias: "/api/materias", atividades: "/api/atividades" } })
+  res.json({
+    nome: "My Study API",
+    versao: "2.1",
+    recursos: { auth: "/api/auth", materias: "/api/materias", atividades: "/api/atividades" },
+  })
 );
+app.use("/api/auth", authRoutes);
 app.use("/api/materias", materiasRoutes);
 app.use("/api/atividades", atividadesRoutes);
 app.use("/api", rotaNaoEncontrada);

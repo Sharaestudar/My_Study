@@ -15,8 +15,7 @@
             <a href="dashboard.html">Dashboard</a>
             <a href="grade.html">Grade</a>
             <a href="cronograma.html" class="active">Cronograma</a>
-            <a href="#">Configuração</a>
-            <a href="index.html">Sair</a>
+            <a href="index.html" data-acao="sair">Sair</a>
         </nav>
     </aside>
 
@@ -25,10 +24,12 @@
         <header style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 1rem;">
             <div>
                 <h2>Cronograma Semanal</h2>
-                <p>Sua rotina de estudos inteligente.</p>
+                <p>Sua rotina de estudos inteligente. Gerencie, conclua ou remova compromissos da agenda.</p>
             </div>
             <a href="gerar-roteiro.html" class="btn-primary" style="width: auto; padding: 0.6rem 1.2rem; text-decoration: none;">+ Gerar roteiro</a>
         </header>
+
+        <p id="msg-cronograma" role="status" aria-live="polite" style="font-weight: 600;"></p>
 
         <!-- Agenda Limpa (CSS Grid de 7 Colunas) -->
         <section class="card-panel">

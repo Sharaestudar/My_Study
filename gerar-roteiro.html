@@ -15,8 +15,7 @@
             <a href="dashboard.html">Dashboard</a>
             <a href="grade.html">Grade</a>
             <a href="cronograma.html" class="active">Cronograma</a>
-            <a href="#">Configuração</a>
-            <a href="index.html">Sair</a>
+            <a href="index.html" data-acao="sair">Sair</a>
         </nav>
     </aside>
 
@@ -24,11 +23,11 @@
     <main class="dashboard-content">
         <header>
             <h2>Gerar Roteiro</h2>
-            <p>Configure os parâmetros para montar sua rotina de estudos.</p>
+            <p>Configure os parâmetros para agendar uma sessão de estudos sem conflito de horário.</p>
         </header>
 
         <section class="card-panel">
-            <form action="cronograma.html" method="GET">
+            <form id="form-roteiro" action="cronograma.html" method="GET">
                 <div>
                     <label for="materia">Matéria:*</label>
                     <select id="materia" name="materia" required>
@@ -37,12 +36,17 @@
                 </div>
 
                 <div>
+                    <label for="titulo-roteiro">Título da atividade (opcional):</label>
+                    <input type="text" id="titulo-roteiro" name="titulo" maxlength="120" placeholder="Ex: Revisar árvores binárias (padrão: Estudar + Matéria)">
+                </div>
+
+                <div>
                     <label for="data-limite">Data limite:*</label>
                     <input type="date" id="data-limite" name="data_limite" required>
                 </div>
 
                 <div>
-                    <label for="horario">Horário de encerramento:*</label>
+                    <label for="horario">Horário agendado:*</label>
                     <input type="time" id="horario" name="horario" required>
                 </div>
 

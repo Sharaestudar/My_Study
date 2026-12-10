@@ -3,13 +3,15 @@ const ApiError = require("../utils/ApiError");
 
 const LIMITES = { titulo: 120, descricao: 500 };
 const STATUS = ["pendente", "concluida"];
-const CAMPOS = ["titulo", "descricao", "status", "dataLimite"];
+const CAMPOS = ["titulo", "descricao", "status", "dataLimite", "horario"];
 
 const dataValida = (texto) => {
   if (!/^\d{4}-\d{2}-\d{2}$/.test(texto)) return false;
   const d = new Date(`${texto}T00:00:00Z`);
   return !Number.isNaN(d.getTime()) && d.toISOString().slice(0, 10) === texto;
 };
+
+const horarioValido = (texto) => /^([01]\d|2[0-3]):[0-5]\d$/.test(texto);
 
 function validarCampos(corpo, { parcial }) {
   if (corpo === null || typeof corpo !== "object" || Array.isArray(corpo)) {
@@ -24,7 +26,10 @@ function validarCampos(corpo, { parcial }) {
       if (!parcial && campo === "titulo") detalhes.push({ campo, mensagem: "O campo é obrigatório." });
       continue;
     }
-    if (campo === "dataLimite" && valor === null) { dados.dataLimite = null; continue; }
+    if ((campo === "dataLimite" || campo === "horario") && valor === null) {
+      dados[campo] = null;
+      continue;
+    }
     if (typeof valor !== "string") { detalhes.push({ campo, mensagem: "Deve ser um texto." }); continue; }
 
     const limpo = valor.trim();
@@ -32,6 +37,7 @@ function validarCampos(corpo, { parcial }) {
     else if (LIMITES[campo] && limpo.length > LIMITES[campo]) detalhes.push({ campo, mensagem: `Deve ter no máximo ${LIMITES[campo]} caracteres.` });
     else if (campo === "status" && !STATUS.includes(limpo)) detalhes.push({ campo, mensagem: `Deve ser um destes valores: ${STATUS.join(", ")}.` });
     else if (campo === "dataLimite" && !dataValida(limpo)) detalhes.push({ campo, mensagem: "Use uma data válida no formato AAAA-MM-DD." });
+    else if (campo === "horario" && !horarioValido(limpo)) detalhes.push({ campo, mensagem: "Use um horário válido no formato HH:MM." });
     else dados[campo] = limpo;
   }
 
@@ -45,7 +51,13 @@ function validarCampos(corpo, { parcial }) {
 // POST e PUT: objeto completo (título obrigatório; omitidos viram valor padrão).
 const validarCompleta = (req, _res, next) => {
   const d = validarCampos(req.body, { parcial: false });
-  req.dados = { titulo: d.titulo, descricao: d.descricao ?? "", status: d.status ?? "pendente", dataLimite: d.dataLimite ?? null };
+  req.dados = {
+    titulo: d.titulo,
+    descricao: d.descricao ?? "",
+    status: d.status ?? "pendente",
+    dataLimite: d.dataLimite ?? null,
+    horario: d.horario ?? null,
+  };
   next();
 };
 
